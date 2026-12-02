@@ -145,7 +145,6 @@ class GridRaceEnv:
 
     def clone(self):
             copy_env = GridRaceEnv.__new__(GridRaceEnv)
-            copy_env.map_name = self.map_name
             copy_env.grid = [row[:] for row in self.grid]
             copy_env.pos = self.pos.copy()
             copy_env.frozen = self.frozen.copy()
@@ -158,24 +157,3 @@ class GridRaceEnv:
         if (self.winner is None and self.turn >= MAX_TURNS):
             self.winner = 0 # draw / stalemate
 
-if __name__ == "__main__":
-    env = GridRaceEnv()
-
-    env.render()
-    env.place_item(DASH, (0, 1))
-    env.place_item(DASH, (0, 2))  # Chained second dash!
-    env.place_item(TRAP, (8, 1))
-    env.render()
-
-    # P1 steps on (0, 1) -> boosts through (0, 2) -> lands at (0, 3)
-    env.move(1, (0, 1))
-    env.render()
-    print("P1 after double dash (should be (0, 3)):", env.pos[1])
-
-    # P2 hits trap at (8, 1), then tries to move again -> skipped
-    env.move(2, (8, 1))
-    env.render()
-    env.move(2, (8, 2))
-    env.render()
-    print("P2 after trap + skipped turn (should be (8, 1)):", env.pos[2])
-    env.render()
