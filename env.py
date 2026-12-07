@@ -15,6 +15,7 @@ EMPTY = 0
 WALL = 1
 TRAP = 2
 DASH = 3
+ITEMS = (WALL, TRAP, DASH)
 
 
 class GridRaceEnv:
@@ -144,13 +145,13 @@ class GridRaceEnv:
             self.winner = player
 
     def clone(self):
-            copy_env = GridRaceEnv.__new__(GridRaceEnv)
-            copy_env.grid = [row[:] for row in self.grid]
-            copy_env.pos = self.pos.copy()
-            copy_env.frozen = self.frozen.copy()
-            copy_env.turn = self.turn
-            copy_env.winner = self.winner
-            return copy_env
+        copy_env = GridRaceEnv.__new__(GridRaceEnv)
+        copy_env.grid = [row[:] for row in self.grid]
+        copy_env.pos = self.pos.copy()
+        copy_env.frozen = self.frozen.copy()
+        copy_env.turn = self.turn
+        copy_env.winner = self.winner
+        return copy_env
 
     def end_turn(self):
         self.turn += 1
