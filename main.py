@@ -176,7 +176,7 @@ def run_tournament(roster, games_per_matchup=20, save_path="tournament_results.t
 
 
 if __name__ == "__main__":
-    MODE = "tournament"  # Switch to "tournament" to generate full benchmark stats
+    MODE = "demo"  # Switch to "tournament" to generate full benchmark stats
 
     if MODE == "demo":
         play(GreedyAgent(), ExpectiminimaxAgent(depth=2), manual=False, delay=0.12)

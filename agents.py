@@ -3,6 +3,7 @@
 
 import random
 from env import *
+import math
 
 
 class RandomAgent:
@@ -210,8 +211,6 @@ class ExpectiminimaxAgent:
         return best_move
 
     # connection
-
-import math
 
 class MCTSNode:
     def __init__(self, env, player, parent=None, action=None, untried_actions=None):
