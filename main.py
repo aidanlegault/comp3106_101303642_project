@@ -9,9 +9,10 @@ from env import *
 from agents import *
 
 
-import os
+
 import random
 import time
+import itertools
 from env import GridRaceEnv, WALL, TRAP, DASH, ITEMS
 
 ITEM_NAMES = {WALL: "WALL", TRAP: "TRAP", DASH: "DASH"}
@@ -82,42 +83,108 @@ def play(p1, p2, render=True, delay=0.15, manual=False):
 
     if render:
         print(f"\nGame Over! Winner: Player {env.winner}")
-    return env.winner
+    return env.winner, env.turn
 
-'''
-def play(agent1, agent2, render=True):
-    env = GridRaceEnv()
-    agents = {1: agent1, 2: agent2}
+def run_matchup(agent_a_fn, agent_b_fn, games=20):
+    wins_a = wins_b = draws = total_turns = 0
+    start = time.perf_counter()
 
-    if (render == True):
-        env.render()
-        input("press for next round")
+    for i in range(games):
+        a, b = agent_a_fn(), agent_b_fn()
+        p1, p2 = (a, b) if i % 2 == 0 else (b, a)
 
-    while env.winner is None:
-        for player in (1, 2):
-            item = random.choice([WALL, TRAP, DASH])
+        winner, turns = play(p1, p2, render=False)
+        total_turns += turns
 
-            pos = agents[player].choose_item(env, player, item)
-            if pos is not None:
-                env.place_item(item, pos)
+        if winner == 0:
+            draws += 1
+        elif (winner == 1 and i % 2 == 0) or (winner == 2 and i % 2 == 1):
+            wins_a += 1
+        else:
+            wins_b += 1
 
-        for player in (1, 2):
-            move = agents[player].choose_move(env, player)
-            env.move(player, move)
-            if env.winner is not None:
-                break
+    elapsed = time.perf_counter() - start
+    return {
+        "wins_a": wins_a,
+        "wins_b": wins_b,
+        "draws": draws,
+        "avg_turns": total_turns / games,
+        "avg_time": elapsed / games,
+    }
 
-        env.end_turn()
-        if (render == True):
-            env.render()
-            input("press for next round")
-            
-    
-    return env.winner
-'''
-greedyAgent = GreedyAgent()
-randomAgent = RandomAgent()
-expectiminimaxAgent = ExpectiminimaxAgent() 
-mctsAgent = MCTSAgent()
 
-play(mctsAgent, expectiminimaxAgent, manual=False, delay=0.12)
+def run_tournament(roster, games_per_matchup=20, save_path="tournament_results.txt"):
+    total_start = time.perf_counter()
+    names = [fn().name for fn in roster]
+    stats = {
+        name: {"wins": 0, "losses": 0, "draws": 0, "games": 0, "time_sum": 0.0}
+        for name in names
+    }
+    lines = ["=== HEAD-TO-HEAD MATCHUPS ==="]
+
+    for fn_a, fn_b in itertools.combinations(roster, 2):
+        na, nb = fn_a().name, fn_b().name
+        res = run_matchup(fn_a, fn_b, games=games_per_matchup)
+
+        row = (
+            f"{na:15s} vs {nb:15s} | "
+            f"{na}: {res['wins_a']:2d} ({res['wins_a']/games_per_matchup:4.0%}) | "
+            f"{nb}: {res['wins_b']:2d} ({res['wins_b']/games_per_matchup:4.0%}) | "
+            f"Draws: {res['draws']:2d} | Avg Turns: {res['avg_turns']:4.1f} | "
+            f"{res['avg_time']:.2f}s/game"
+        )
+        print(row, flush=True)
+        lines.append(row)
+
+        stats[na]["wins"] += res["wins_a"]
+        stats[na]["losses"] += res["wins_b"]
+        stats[na]["draws"] += res["draws"]
+        stats[na]["games"] += games_per_matchup
+        stats[na]["time_sum"] += res["avg_time"] * games_per_matchup
+
+        stats[nb]["wins"] += res["wins_b"]
+        stats[nb]["losses"] += res["wins_a"]
+        stats[nb]["draws"] += res["draws"]
+        stats[nb]["games"] += games_per_matchup
+        stats[nb]["time_sum"] += res["avg_time"] * games_per_matchup
+
+    leaderboard_start = len(lines)
+    lines.append("\n=== OVERALL LEADERBOARD ===")
+    ranked = sorted(
+        stats.items(),
+        key=lambda kv: (kv[1]["wins"] + 0.5 * kv[1]["draws"]) / kv[1]["games"],
+        reverse=True,
+    )
+    for rank, (name, s) in enumerate(ranked, 1):
+        win_rate = s["wins"] / s["games"]
+        avg_t = s["time_sum"] / s["games"]
+        summary = (
+            f"#{rank} {name:15s} | W-L-D: {s['wins']}-{s['losses']}-{s['draws']} | "
+            f"Win Rate: {win_rate:5.1%} | Avg Game Time: {avg_t:.2f}s"
+        )
+        lines.append(summary)
+
+    total_elapsed = time.perf_counter() - total_start
+    total_games = len(list(itertools.combinations(roster, 2))) * games_per_matchup
+    lines.append(
+        f"\nTotal Tournament Runtime: {total_elapsed:.2f}s ({total_elapsed / 60:.1f} min) across {total_games} games"
+    )
+
+    print("\n".join(lines[leaderboard_start:]))
+    with open(save_path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    MODE = "tournament"  # Switch to "tournament" to generate full benchmark stats
+
+    if MODE == "demo":
+        play(GreedyAgent(), ExpectiminimaxAgent(depth=2), manual=False, delay=0.12)
+    else:
+        roster = [
+            lambda: RandomAgent(),
+            lambda: GreedyAgent(),
+            lambda: ExpectiminimaxAgent(depth=2),
+            lambda: MCTSAgent(iterations=50),
+        ]
+        run_tournament(roster, games_per_matchup=20)

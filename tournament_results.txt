@@ -1,0 +1,15 @@
+=== HEAD-TO-HEAD MATCHUPS ===
+Random          vs Greedy          | Random:  0 (  0%) | Greedy: 20 (100%) | Draws:  0 | Avg Turns:  9.3 | 0.33s/game
+Random          vs Expectiminimax / Stochastic Minimax | Random:  0 (  0%) | Expectiminimax / Stochastic Minimax: 20 (100%) | Draws:  0 | Avg Turns:  9.3 | 12.56s/game
+Random          vs MCTS            | Random:  0 (  0%) | MCTS: 20 (100%) | Draws:  0 | Avg Turns: 18.9 | 38.96s/game
+Greedy          vs Expectiminimax / Stochastic Minimax | Greedy:  6 ( 30%) | Expectiminimax / Stochastic Minimax: 14 ( 70%) | Draws:  0 | Avg Turns: 12.6 | 25.29s/game
+Greedy          vs MCTS            | Greedy: 14 ( 70%) | MCTS:  6 ( 30%) | Draws:  0 | Avg Turns: 15.4 | 44.12s/game
+Expectiminimax / Stochastic Minimax vs MCTS            | Expectiminimax / Stochastic Minimax: 19 ( 95%) | MCTS:  1 (  5%) | Draws:  0 | Avg Turns: 10.3 | 71.03s/game
+
+=== OVERALL LEADERBOARD ===
+#1 Expectiminimax / Stochastic Minimax | W-L-D: 53-7-0 | Win Rate: 88.3% | Avg Game Time: 36.29s
+#2 Greedy          | W-L-D: 40-20-0 | Win Rate: 66.7% | Avg Game Time: 23.25s
+#3 MCTS            | W-L-D: 27-33-0 | Win Rate: 45.0% | Avg Game Time: 51.37s
+#4 Random          | W-L-D: 0-60-0 | Win Rate:  0.0% | Avg Game Time: 17.28s
+
+Total Tournament Runtime: 3845.88s (64.1 min) across 120 games

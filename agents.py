@@ -15,7 +15,8 @@ class RandomAgent:
         return random.choice(valid) if valid else None
 
     def choose_move(self, env, player):
-        return random.choice(env.moves(player))
+        valid = env.moves(player)
+        return valid[0] if env.frozen[player] > 0 else random.choice(valid)
 
 class GreedyAgent:
     def __init__(self):
@@ -65,10 +66,6 @@ class GreedyAgent:
             return path[0]
         else:
             return random.choice(env.moves(player)) # fallback
-
-class MCTSAgent:
-    def __init__(self):
-        self.name = "Monte Carlo Tree Search"
 
 class ExpectiminimaxAgent:
     def __init__(self, depth=2):
