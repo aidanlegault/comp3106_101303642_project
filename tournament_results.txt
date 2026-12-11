@@ -1,15 +1,20 @@
 === HEAD-TO-HEAD MATCHUPS ===
-Random          vs Greedy          | Random:  0 (  0%) | Greedy: 20 (100%) | Draws:  0 | Avg Turns:  9.3 | 0.33s/game
-Random          vs Expectiminimax / Stochastic Minimax | Random:  0 (  0%) | Expectiminimax / Stochastic Minimax: 20 (100%) | Draws:  0 | Avg Turns:  9.3 | 12.56s/game
-Random          vs MCTS            | Random:  0 (  0%) | MCTS: 20 (100%) | Draws:  0 | Avg Turns: 18.9 | 38.96s/game
-Greedy          vs Expectiminimax / Stochastic Minimax | Greedy:  6 ( 30%) | Expectiminimax / Stochastic Minimax: 14 ( 70%) | Draws:  0 | Avg Turns: 12.6 | 25.29s/game
-Greedy          vs MCTS            | Greedy: 14 ( 70%) | MCTS:  6 ( 30%) | Draws:  0 | Avg Turns: 15.4 | 44.12s/game
-Expectiminimax / Stochastic Minimax vs MCTS            | Expectiminimax / Stochastic Minimax: 19 ( 95%) | MCTS:  1 (  5%) | Draws:  0 | Avg Turns: 10.3 | 71.03s/game
+Random          vs Greedy          | Random:  0 (  0%) | Greedy:  1 (100%) | Draws:  0 | Avg Turns: 11.0 | 0.07s/game
+Random          vs MCTS (50 iterations) | Random:  0 (  0%) | MCTS (50 iterations):  1 (100%) | Draws:  0 | Avg Turns: 19.0 | 3.88s/game
+Random          vs MCTS (100 iterations) | Random:  0 (  0%) | MCTS (100 iterations):  1 (100%) | Draws:  0 | Avg Turns: 11.0 | 3.90s/game
+Random          vs Expectiminimax / Stochastic Minimax | Random:  0 (  0%) | Expectiminimax / Stochastic Minimax:  1 (100%) | Draws:  0 | Avg Turns: 11.0 | 3.37s/game
+Greedy          vs MCTS (50 iterations) | Greedy:  0 (  0%) | MCTS (50 iterations):  1 (100%) | Draws:  0 | Avg Turns: 13.0 | 1.64s/game
+Greedy          vs MCTS (100 iterations) | Greedy:  0 (  0%) | MCTS (100 iterations):  1 (100%) | Draws:  0 | Avg Turns: 17.0 | 3.78s/game
+Greedy          vs Expectiminimax / Stochastic Minimax | Greedy:  1 (100%) | Expectiminimax / Stochastic Minimax:  0 (  0%) | Draws:  0 | Avg Turns: 11.0 | 2.47s/game
+MCTS (50 iterations) vs MCTS (100 iterations) | MCTS (50 iterations):  1 (100%) | MCTS (100 iterations):  0 (  0%) | Draws:  0 | Avg Turns: 12.0 | 5.34s/game
+MCTS (50 iterations) vs Expectiminimax / Stochastic Minimax | MCTS (50 iterations):  0 (  0%) | Expectiminimax / Stochastic Minimax:  1 (100%) | Draws:  0 | Avg Turns: 14.0 | 5.59s/game
+MCTS (100 iterations) vs Expectiminimax / Stochastic Minimax | MCTS (100 iterations):  0 (  0%) | Expectiminimax / Stochastic Minimax:  1 (100%) | Draws:  0 | Avg Turns:  8.0 | 5.27s/game
 
 === OVERALL LEADERBOARD ===
-#1 Expectiminimax / Stochastic Minimax | W-L-D: 53-7-0 | Win Rate: 88.3% | Avg Game Time: 36.29s
-#2 Greedy          | W-L-D: 40-20-0 | Win Rate: 66.7% | Avg Game Time: 23.25s
-#3 MCTS            | W-L-D: 27-33-0 | Win Rate: 45.0% | Avg Game Time: 51.37s
-#4 Random          | W-L-D: 0-60-0 | Win Rate:  0.0% | Avg Game Time: 17.28s
+#1 MCTS (50 iterations) | W-L-D: 3-1-0 | Win Rate: 75.0% | Avg Game Time: 4.11s
+#2 Expectiminimax / Stochastic Minimax | W-L-D: 3-1-0 | Win Rate: 75.0% | Avg Game Time: 4.17s
+#3 Greedy          | W-L-D: 2-2-0 | Win Rate: 50.0% | Avg Game Time: 1.99s
+#4 MCTS (100 iterations) | W-L-D: 2-2-0 | Win Rate: 50.0% | Avg Game Time: 4.57s
+#5 Random          | W-L-D: 0-4-0 | Win Rate:  0.0% | Avg Game Time: 2.80s
 
-Total Tournament Runtime: 3845.88s (64.1 min) across 120 games
+Total Tournament Runtime: 35.31s (0.6 min) across 10 games

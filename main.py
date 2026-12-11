@@ -8,8 +8,7 @@
 from env import *
 from agents import *
 
-
-
+import argparse
 import random
 import time
 import itertools
@@ -17,85 +16,88 @@ from env import GridRaceEnv, WALL, TRAP, DASH, ITEMS
 
 ITEM_NAMES = {WALL: "WALL", TRAP: "TRAP", DASH: "DASH"}
 
-
+# prints current state of the board if render is true 
 def show_step(env, message, render=True, delay=0.15, manual=False):
     if not render:
         return
-    # Moves cursor to top-left and clears screen without wiping scrollback or flashing
-    print("\033[H\033[J", end="", flush=True)
+
+    print("\033[H\033[J", end="", flush=True) # similar to os.system('cls')
     print(f"=== Turn {env.turn} ===")
-    print(message)
+    print(message) # action log for the current step, shows item placements / agent moves
     print()
-    env.render()
+    env.render() # draw the game board
     if manual:
         input("\nPress Enter for next step...")
     else:
         time.sleep(delay)
 
-
+# load the two agents and start the game in the environment 
 def play(p1, p2, render=True, delay=0.15, manual=False):
-    env = GridRaceEnv()
-    agents = {1: p1, 2: p2}
+    env = GridRaceEnv() # initiate the environment 
+    agents = {1: p1, 2: p2} # initiate agents 
 
     show_step(env, "Starting board", render, delay, manual)
 
-    try:
-        while env.winner is None:
-            # Phase 1: Item placement
-            for player in (1, 2):
-                item = random.choice(ITEMS)
-                item_name = ITEM_NAMES.get(item, str(item))
-                pos = agents[player].choose_item(env, player, item)
+    # go until someone wins 
+    while env.winner is None:
+        # random item draw / placement
+        for player in (1, 2):
+            item = random.choice(ITEMS) # get a random item from the global variable 
+            item_name = ITEM_NAMES.get(item, str(item))
+            
+            pos = agents[player].choose_item(env, player, item) # position of where the agent wants to place their item 
 
-                if pos is not None:
-                    env.place_item(item, pos)
-                    msg = f"[Placement] P{player} ({agents[player].name}) drew {item_name} -> {pos}"
-                else:
-                    msg = f"[Placement] P{player} ({agents[player].name}) drew {item_name} (no valid tile)"
+            if pos is not None:
+                env.place_item(item, pos) # if valid, place it
+                msg = f"[Placement] P{player} ({agents[player].name}) drew {item_name} -> {pos}"
+            else:
+                msg = f"[Placement] P{player} ({agents[player].name}) drew {item_name} (no valid tile)" # unlucky 
 
-                show_step(env, msg, render, delay, manual)
+            # render board after each action (place, move)
+            show_step(env, msg, render, delay, manual)
 
-            # Phase 2: Movement
-            for player in (1, 2):
-                if env.winner is not None:
-                    break
+        # movement 
+        for player in (1, 2):
+            if env.winner is not None:
+                break
 
-                was_frozen = env.frozen[player] > 0
-                move = agents[player].choose_move(env, player)
-                env.move(player, move)
+            # only used to print, the env knows if someone is frozen and enforces it there
+            was_frozen = env.frozen[player] > 0 
 
-                if was_frozen:
-                    msg = f"[Move] P{player} ({agents[player].name}) is FROZEN and skips movement"
-                elif env.frozen[player] > 0:
-                    msg = f"[Move] P{player} ({agents[player].name}) stepped to {move} and hit a TRAP!"
-                else:
-                    msg = f"[Move] P{player} ({agents[player].name}) moved to {env.pos[player]}"
+            # choose valid move and move there
+            move = agents[player].choose_move(env, player)
+            env.move(player, move)
 
-                show_step(env, msg, render, delay, manual)
+            if was_frozen:
+                msg = f"[Move] P{player} ({agents[player].name}) is FROZEN and skips movement"
+            elif env.frozen[player] > 0:
+                msg = f"[Move] P{player} ({agents[player].name}) stepped to {move} and hit a TRAP!"
+            else:
+                msg = f"[Move] P{player} ({agents[player].name}) moved to {env.pos[player]}"
 
-            env.end_turn()
+            show_step(env, msg, render, delay, manual)
 
-    except ValueError as e:
-        print(f"\n--- CRASHED ON TURN {env.turn}: {e} ---")
-        print(f"P1 pos={env.pos[1]} frozen={env.frozen[1]} | P2 pos={env.pos[2]} frozen={env.frozen[2]}")
-        env.render()
-        raise
+        env.end_turn()
 
     if render:
-        print(f"\nGame Over! Winner: Player {env.winner}")
+        print(f"\nGame Over! Winner: Player {env.winner} ({agents[env.winner].name})")
     return env.winner, env.turn
 
+# run a 20 game matchup between 2 different agents 
 def run_matchup(agent_a_fn, agent_b_fn, games=20):
     wins_a = wins_b = draws = total_turns = 0
     start = time.perf_counter()
 
     for i in range(games):
+        # initialize agents as p1 and p2
         a, b = agent_a_fn(), agent_b_fn()
+        # swap p1 and p2 every time so theres no first turn bias
         p1, p2 = (a, b) if i % 2 == 0 else (b, a)
 
         winner, turns = play(p1, p2, render=False)
         total_turns += turns
 
+        # update stat variables 
         if winner == 0:
             draws += 1
         elif (winner == 1 and i % 2 == 0) or (winner == 2 and i % 2 == 1):
@@ -112,7 +114,7 @@ def run_matchup(agent_a_fn, agent_b_fn, games=20):
         "avg_time": elapsed / games,
     }
 
-
+# run tournament style matchup between a roster of agents 
 def run_tournament(roster, games_per_matchup=20, save_path="tournament_results.txt"):
     total_start = time.perf_counter()
     names = [fn().name for fn in roster]
@@ -122,10 +124,16 @@ def run_tournament(roster, games_per_matchup=20, save_path="tournament_results.t
     }
     lines = ["=== HEAD-TO-HEAD MATCHUPS ==="]
 
+    # round robin tournament that tests every unique pair of agents 
     for fn_a, fn_b in itertools.combinations(roster, 2):
-        na, nb = fn_a().name, fn_b().name
-        res = run_matchup(fn_a, fn_b, games=games_per_matchup)
+        na, nb = fn_a().name, fn_b().name # name agent a, name agent b
+        
+        res = run_matchup(fn_a, fn_b, games=games_per_matchup) # get stats from the matchups 
 
+        # store those stats
+        # p1 vs p2
+        # p1 wins / win rate | p2 wins / wr
+        # draws | avg turns | avg time
         row = (
             f"{na:15s} vs {nb:15s} | "
             f"{na}: {res['wins_a']:2d} ({res['wins_a']/games_per_matchup:4.0%}) | "
@@ -136,6 +144,7 @@ def run_tournament(roster, games_per_matchup=20, save_path="tournament_results.t
         print(row, flush=True)
         lines.append(row)
 
+        # store the stats in a nested dictionary for easy sorting
         stats[na]["wins"] += res["wins_a"]
         stats[na]["losses"] += res["wins_b"]
         stats[na]["draws"] += res["draws"]
@@ -150,11 +159,14 @@ def run_tournament(roster, games_per_matchup=20, save_path="tournament_results.t
 
     leaderboard_start = len(lines)
     lines.append("\n=== OVERALL LEADERBOARD ===")
+    # sort the agents from highest to lower based on win rate (# wins + 0.5 * # draws) / # games 
     ranked = sorted(
         stats.items(),
         key=lambda kv: (kv[1]["wins"] + 0.5 * kv[1]["draws"]) / kv[1]["games"],
         reverse=True,
     )
+
+    # go through the agents highest to lowest and calculate stats 
     for rank, (name, s) in enumerate(ranked, 1):
         win_rate = s["wins"] / s["games"]
         avg_t = s["time_sum"] / s["games"]
@@ -165,26 +177,54 @@ def run_tournament(roster, games_per_matchup=20, save_path="tournament_results.t
         lines.append(summary)
 
     total_elapsed = time.perf_counter() - total_start
-    total_games = len(list(itertools.combinations(roster, 2))) * games_per_matchup
+    total_games = len(list(itertools.combinations(roster, 2))) * games_per_matchup 
     lines.append(
         f"\nTotal Tournament Runtime: {total_elapsed:.2f}s ({total_elapsed / 60:.1f} min) across {total_games} games"
     )
 
+    # then finally print output and write tournament statistics
     print("\n".join(lines[leaderboard_start:]))
     with open(save_path, "w") as f:
         f.write("\n".join(lines) + "\n")
 
 
-if __name__ == "__main__":
-    MODE = "demo"  # Switch to "tournament" to generate full benchmark stats
+AGENT_MAP = {
+    "random": lambda: RandomAgent(),
+    "greedy": lambda: GreedyAgent(),
+    "mcts50": lambda: MCTSAgent(iterations=50),
+    "mcts100": lambda: MCTSAgent(iterations=100),
+    "expectiminimax": lambda: ExpectiminimaxAgent(depth=2),
+}
 
-    if MODE == "demo":
-        play(GreedyAgent(), ExpectiminimaxAgent(depth=2), manual=False, delay=0.12)
+# command line args so different options can be run in the terminal 
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--tournament",
+        action="store_true",
+        help="run full tournament (10 matchups)",
+    )
+    parser.add_argument(
+        "--p1",
+        choices=AGENT_MAP.keys(),
+        default="expectiminimax",
+        help="assign player 1 for demo (default: expectiminimax)",
+    )
+    parser.add_argument(
+        "--p2",
+        choices=AGENT_MAP.keys(),
+        default="greedy",
+        help="assign player 2 for demo (default: greedy)",
+    )
+    parser.add_argument(
+        "--games",
+        type=int,
+        default=20,
+        help="games per matchup in tournament mode (default: 20)",
+    )
+    args = parser.parse_args()
+
+    if args.tournament:
+        run_tournament(list(AGENT_MAP.values()), args.games)
     else:
-        roster = [
-            lambda: RandomAgent(),
-            lambda: GreedyAgent(),
-            lambda: ExpectiminimaxAgent(depth=2),
-            lambda: MCTSAgent(iterations=50),
-        ]
-        run_tournament(roster, games_per_matchup=20)
+        play(AGENT_MAP[args.p1](), AGENT_MAP[args.p2](), render=True)  

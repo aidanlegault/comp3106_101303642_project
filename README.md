@@ -1,1 +1,84 @@
-# comp3106_101303642_project
+Aidan Legault
+101303642
+COMP 3106 Project Implementation
+
+# I. Overview
+the project runs like an abstraction of the game Ultimate Chicken Horse where players race across a map, placing objects to deter each other or help themselves win faster. It runs like Quoridor but with more depth than move and place (the stochastic element). The goal is for 2 agents to race across a 9x9 grid to reach the goal first, each round is in 4 steps (P1 draws and places an item -> P2 draws and places an item -> P1 moves -> P2 moves) and all items have 1/3 chance (WALL - block movement without obstructions to each players BFS path, TRAP - freezes the player for 1 turn, DASH - grants an extra move in the agents BFS path)
+
+
+# II. How to Run
+(requirements.txt needs no pip install packages) uses Python 3.10+ standard library only.
+Extract the .zip file to your preferred destination, open a terminal and make your way into that and using command line arguments you can specify what you would like to see
+
+```bash
+python main.py # for the default case, runs a single game between expectiminimax agent (P1) and greedy agent (P2)
+
+python main.py --p1 mcts50 --p2 greedy # runs a single game between 2 specified agents (p1 and p2)
+
+python main.py --tournament --games 20 # run round robin tournament between all available agents (10 matchups with 5 agents) (takes around ~10 minutes)
+
+python main.py --help # for extra help and documentation about the command line arguments (such as available agent args)
+```
+
+# III. Structure
+main.py
+- run a single game between two agents in the environment
+- run a round robin tournament between all combinations of agents in the environment 
+
+agents.py
+- implementations for RandomAgent, GreedyAgent, MCTSNode, MCTSAgent, and ExpectiminimaxAgent
+
+env.py
+- environment board state
+- BFS shortest path solver
+- item placement validation
+- fast cloning 
+
+tournament_results.txt
+- raw log / leaderboard from 200 game benchmark (5 agents with 20 games per matchup = (5 choose 2) x 20 = 10 x 20 = 200)
+
+# IV. Agents
+
+RandomAgent
+- uniform random sample of valid placements and moves (baseline)
+
+GreedyAgent
+- simply follows the BFS shortest path for all choices 
+- follows its BFS for moves and dash placements
+- follows the opponents BFS for trap placements
+- wall placements to maximize opponents detour (using BFS)
+
+Expectiminimax
+- zero sum search, pairing placements with moves
+- scores leaves with a linear BFS distance and freeze heuristic
+
+Monte-Carlo Tree Search
+- 50 iterations vs 100 iterations
+- UCB1 tree search (c = 1.41) 
+- BFS pruned candidate tiles
+- 4-stage turn state machine and 12-turn, 80/20 BFS guided rollouts
+
+# V. Tournament Results
+
+```text
+=== HEAD-TO-HEAD MATCHUPS ===
+Random          vs Greedy          | Random:  0 (  0%) | Greedy: 20 (100%) | Draws:  0 | Avg Turns:  9.4 | 0.07s/game
+Random          vs Expectiminimax / Stochastic Minimax | Random:  0 (  0%) | Expectiminimax / Stochastic Minimax: 20 (100%) | Draws:  0 | Avg Turns:  9.1 | 1.88s/game
+Random          vs MCTS (50 iterations) | Random:  0 (  0%) | MCTS (50 iterations): 20 (100%) | Draws:  0 | Avg Turns: 22.1 | 2.73s/game
+Random          vs MCTS (100 iterations) | Random:  0 (  0%) | MCTS (100 iterations): 20 (100%) | Draws:  0 | Avg Turns: 18.4 | 4.27s/game
+Greedy          vs Expectiminimax / Stochastic Minimax | Greedy:  7 ( 35%) | Expectiminimax / Stochastic Minimax: 13 ( 65%) | Draws:  0 | Avg Turns: 13.7 | 2.32s/game
+Greedy          vs MCTS (50 iterations) | Greedy: 16 ( 80%) | MCTS (50 iterations):  4 ( 20%) | Draws:  0 | Avg Turns: 13.9 | 1.83s/game
+Greedy          vs MCTS (100 iterations) | Greedy: 14 ( 70%) | MCTS (100 iterations):  6 ( 30%) | Draws:  0 | Avg Turns: 15.2 | 3.86s/game
+Expectiminimax / Stochastic Minimax vs MCTS (50 iterations) | Expectiminimax / Stochastic Minimax: 18 ( 90%) | MCTS (50 iterations):  2 ( 10%) | Draws:  0 | Avg Turns: 10.3 | 3.51s/game
+Expectiminimax / Stochastic Minimax vs MCTS (100 iterations) | Expectiminimax / Stochastic Minimax: 18 ( 90%) | MCTS (100 iterations):  2 ( 10%) | Draws:  0 | Avg Turns: 11.2 | 5.14s/game
+MCTS (50 iterations) vs MCTS (100 iterations) | MCTS (50 iterations):  3 ( 15%) | MCTS (100 iterations): 17 ( 85%) | Draws:  0 | Avg Turns: 22.2 | 8.52s/game
+
+=== OVERALL LEADERBOARD ===
+#1 Expectiminimax / Stochastic Minimax | W-L-D: 69-11-0 | Win Rate: 86.2% | Avg Game Time: 3.21s
+#2 Greedy          | W-L-D: 57-23-0 | Win Rate: 71.2% | Avg Game Time: 2.02s
+#3 MCTS (100 iterations) | W-L-D: 45-35-0 | Win Rate: 56.2% | Avg Game Time: 5.45s
+#4 MCTS (50 iterations) | W-L-D: 29-51-0 | Win Rate: 36.2% | Avg Game Time: 4.15s
+#5 Random          | W-L-D: 0-80-0 | Win Rate:  0.0% | Avg Game Time: 2.24s
+
+Total Tournament Runtime: 682.54s (11.4 min) across 200 games
+```
