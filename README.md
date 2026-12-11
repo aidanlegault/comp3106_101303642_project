@@ -3,8 +3,19 @@ Aidan Legault
 COMP 3106 Project Implementation
 
 # I. Overview
-the project runs like an abstraction of the game Ultimate Chicken Horse where players race across a map, placing objects to deter each other or help themselves win faster. It runs like Quoridor but with more depth than move and place (the stochastic element). The goal is for 2 agents to race across a 9x9 grid to reach the goal first, each round is in 4 steps (P1 draws and places an item -> P2 draws and places an item -> P1 moves -> P2 moves) and all items have 1/3 chance (WALL - block movement without obstructions to each players BFS path, TRAP - freezes the player for 1 turn, DASH - grants an extra move in the agents BFS path)
+The project runs like an abstraction of the game Ultimate Chicken Horse where players race across a map, placing objects to deter each other or help themselves win faster. It runs like Quoridor but with more depth than move and place (i.e., the stochastic element). The goal is for 2 agents to race across a 9x9 grid to reach the goal first, and each round is in 4 phases: 
 
+1. P1 draws and places an item 
+2. P2 draws and places an item 
+3. P1 moves 
+4. P2 moves
+    
+All items have 1/3 chance to be drawn
+- WALL -> block movement without obstructions to each players BFS path
+- TRAP -> freezes the player for 1 turn
+- DASH -> grants an extra move to the player in the agents BFS path
+
+The core question I'm asking is, in a stochastic path blocking grid based environment; is it better to calculate probabilities two steps ahead, simulate sampled futures, or make a greedy move based on the shortest path? And, would the results and rankings carry over to the real game with its full 2D physics engine, or would certain agents prove to work better in that environment compared to this one?
 
 # II. How to Run
 (requirements.txt needs no pip install packages) uses Python 3.10+ standard library only.
@@ -22,35 +33,35 @@ python main.py --help # for extra help and documentation about the command line 
 
 # III. Structure
 main.py
-- run a single game between two agents in the environment
-- run a round robin tournament between all combinations of agents in the environment 
+- Run a single game between two agents in the environment
+- Run a round robin tournament between all combinations of agents in the environment 
 
 agents.py
-- implementations for RandomAgent, GreedyAgent, MCTSNode, MCTSAgent, and ExpectiminimaxAgent
+- Implementations for RandomAgent, GreedyAgent, MCTSNode, MCTSAgent, and ExpectiminimaxAgent
 
 env.py
-- environment board state
+- Environment board state
 - BFS shortest path solver
-- item placement validation
-- fast cloning 
+- Item placement validation
+- Fast cloning 
 
 tournament_results.txt
-- raw log / leaderboard from 200 game benchmark (5 agents with 20 games per matchup = (5 choose 2) x 20 = 10 x 20 = 200)
+- Raw log / leaderboard from 200 game benchmark (5 agents with 20 games per matchup = (5 choose 2) x 20 = 10 x 20 = 200)
 
 # IV. Agents
 
 RandomAgent
-- uniform random sample of valid placements and moves (baseline)
+- Uniform random sample of valid placements and moves (baseline agent to compare the others against)
 
 GreedyAgent
-- simply follows the BFS shortest path for all choices 
-- follows its BFS for moves and dash placements
-- follows the opponents BFS for trap placements
-- wall placements to maximize opponents detour (using BFS)
+- Simply follows the BFS shortest path for all choices 
+- Follows its BFS for moves and dash placements
+- Follows the opponents BFS for trap placements
+- Wall placements to maximize opponents detour (using BFS)
 
 Expectiminimax
-- zero sum search, pairing placements with moves
-- scores leaves with a linear BFS distance and freeze heuristic
+- Zero sum search, pairing placements with moves
+- Scores leaves with a linear BFS distance and freeze heuristic
 
 Monte-Carlo Tree Search
 - 50 iterations vs 100 iterations
