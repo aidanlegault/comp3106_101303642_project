@@ -222,9 +222,14 @@ if __name__ == "__main__":
         default=20,
         help="games per matchup in tournament mode (default: 20)",
     )
+    parser.add_argument(
+        "--manual",
+        action="store_true",
+        help="manually click to see the next step",
+    )
     args = parser.parse_args()
 
     if args.tournament:
         run_tournament(list(AGENT_MAP.values()), args.games)
     else:
-        play(AGENT_MAP[args.p1](), AGENT_MAP[args.p2](), render=True)  
+        play(AGENT_MAP[args.p1](), AGENT_MAP[args.p2](), render=True, manual=args.manual)  

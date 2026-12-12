@@ -111,7 +111,7 @@ class GreedyAgent:
 # expectiminimax / stochastic minimax agent, models the grid as 2 player zero sum stochastic game 
 class ExpectiminimaxAgent:
     def __init__(self, depth=2):
-        self.name = "Expectiminimax / Stochastic Minimax"
+        self.name = "Expectiminimax"
         self.depth = depth
         # ply 1: agent chooses its own action given its item
         # ply 2: chance nodes average over opponents 3 possible draws and MIN picks opponents stronger reply

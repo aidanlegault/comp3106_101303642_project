@@ -46,7 +46,8 @@ env.py
 - Fast cloning 
 
 tournament_results.txt
-- Raw log / leaderboard from 200 game benchmark (5 agents with 20 games per matchup = (5 choose 2) x 20 = 10 x 20 = 200)
+- Raw log / leaderboard from a n-games benchmark   
+(section V. lists results for n=20 [200 games] and n=50 [500 games])
 
 # IV. Agents
 
@@ -92,4 +93,28 @@ MCTS (50 iterations) vs MCTS (100 iterations) | MCTS (50 iterations):  3 ( 15%) 
 #5 Random          | W-L-D: 0-80-0 | Win Rate:  0.0% | Avg Game Time: 2.24s
 
 Total Tournament Runtime: 682.54s (11.4 min) across 200 games
+
+
+=== HEAD-TO-HEAD MATCHUPS ===
+Random          vs Greedy          | Random:  0 (  0%) | Greedy: 50 (100%) | Draws:  0 | Avg Turns:  9.3 | 0.06s/game
+Random          vs MCTS (50 iterations) | Random:  0 (  0%) | MCTS (50 iterations): 50 (100%) | Draws:  0 | Avg Turns: 21.4 | 3.30s/game
+Random          vs MCTS (100 iterations) | Random:  0 (  0%) | MCTS (100 iterations): 50 (100%) | Draws:  0 | Avg Turns: 17.4 | 5.16s/game
+Random          vs Expectiminimax  | Random:  0 (  0%) | Expectiminimax: 50 (100%) | Draws:  0 | Avg Turns:  9.0 | 2.17s/game
+Greedy          vs MCTS (50 iterations) | Greedy: 39 ( 78%) | MCTS (50 iterations): 11 ( 22%) | Draws:  0 | Avg Turns: 15.4 | 2.48s/game
+Greedy          vs MCTS (100 iterations) | Greedy: 28 ( 56%) | MCTS (100 iterations): 22 ( 44%) | Draws:  0 | Avg Turns: 16.7 | 5.21s/game
+Greedy          vs Expectiminimax  | Greedy: 13 ( 26%) | Expectiminimax: 37 ( 74%) | Draws:  0 | Avg Turns: 15.6 | 3.14s/game
+MCTS (50 iterations) vs MCTS (100 iterations) | MCTS (50 iterations): 21 ( 42%) | MCTS (100 iterations): 29 ( 58%) | Draws:  0 | Avg Turns: 17.4 | 7.47s/game
+MCTS (50 iterations) vs Expectiminimax  | MCTS (50 iterations):  3 (  6%) | Expectiminimax: 47 ( 94%) | Draws:  0 | Avg Turns: 12.2 | 4.96s/game
+MCTS (100 iterations) vs Expectiminimax  | MCTS (100 iterations):  3 (  6%) | Expectiminimax: 47 ( 94%) | Draws:  0 | Avg Turns: 12.3 | 6.95s/game
+
+=== OVERALL LEADERBOARD ===
+#1 Expectiminimax  | W-L-D: 181-19-0 | Win Rate: 90.5% | Avg Game Time: 4.31s
+#2 Greedy          | W-L-D: 130-70-0 | Win Rate: 65.0% | Avg Game Time: 2.72s
+#3 MCTS (100 iterations) | W-L-D: 104-96-0 | Win Rate: 52.0% | Avg Game Time: 6.20s
+#4 MCTS (50 iterations) | W-L-D: 85-115-0 | Win Rate: 42.5% | Avg Game Time: 4.55s
+#5 Random          | W-L-D: 0-200-0 | Win Rate:  0.0% | Avg Game Time: 2.67s
+
+Total Tournament Runtime: 2045.93s (34.1 min) across 500 games
+
+
 ```
